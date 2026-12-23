@@ -513,22 +513,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let hosting = NSHostingController(rootView: root)
             // Let SwiftUI's .toolbar, .searchable and title reach the window.
             hosting.sceneBridgingOptions = [.toolbars, .title]
+            hosting.sizingOptions = [.minSize]   // WindowPlacement picks the size
             let window = NSWindow(contentViewController: hosting)
             window.title = "LiveWall"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             window.toolbarStyle = .unified
             window.titlebarAppearsTransparent = true
-            window.setContentSize(NSSize(width: 1180, height: 780))
-            window.setFrameAutosaveName("LiveWallControls")
-            window.center()
-            window.isReleasedWhenClosed = false
+            WindowPlacement.configure(window)
             controlWindow = window
         }
-        NSApp.activate(ignoringOtherApps: true)
-        if controlWindow?.isMiniaturized == true {
-            controlWindow?.deminiaturize(nil)
+        if let controlWindow {
+            WindowPlacement.show(controlWindow, contentSize: NSSize(width: 1180, height: 780))
         }
-        controlWindow?.makeKeyAndOrderFront(nil)
     }
 }
 
@@ -539,18 +535,17 @@ extension AppDelegate {
                 settings: settings,
                 onCheckForUpdates: { [weak self] in self?.updates.checkForUpdates() },
                 onShowWelcome: { [weak self] in self?.showWelcome() })
-            let window = NSWindow(contentViewController: NSHostingController(rootView: root))
+            let hosting = NSHostingController(rootView: root)
+            hosting.sizingOptions = [.minSize]   // WindowPlacement picks the size
+            let window = NSWindow(contentViewController: hosting)
             window.title = "LiveWall Settings"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            window.setContentSize(NSSize(width: 500, height: 640))
-            window.setFrameAutosaveName("LiveWallSettings")
-            window.center()
-            window.isReleasedWhenClosed = false
+            WindowPlacement.configure(window)
             settingsWindow = window
         }
-        NSApp.activate(ignoringOtherApps: true)
-        if settingsWindow?.isMiniaturized == true { settingsWindow?.deminiaturize(nil) }
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        if let settingsWindow {
+            WindowPlacement.show(settingsWindow, contentSize: NSSize(width: 500, height: 640))
+        }
     }
 }
 
