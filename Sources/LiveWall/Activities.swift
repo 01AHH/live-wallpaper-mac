@@ -14,6 +14,27 @@ enum MusicApp: String {
         case .music:   return Notification.Name("com.apple.Music.playerInfo")
         }
     }
+
+    var bundleID: String {
+        switch self {
+        case .spotify: return "com.spotify.client"
+        case .music:   return "com.apple.Music"
+        }
+    }
+
+    /// The app's own icon, to badge its artwork with.
+    var icon: NSImage? {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+            .map { NSWorkspace.shared.icon(forFile: $0.path) }
+    }
+
+    /// Whether macOS already lets LiveWall control the app. Never prompts.
+    var isControllable: Bool {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else { return false }
+        let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        guard let address = target.aeDesc else { return false }
+        return AEDeterminePermissionToAutomateTarget(address, typeWildCard, typeWildCard, false) == noErr
+    }
 }
 
 struct NowPlaying: Equatable {
@@ -23,6 +44,17 @@ struct NowPlaying: Equatable {
     var album: String?
     var isPlaying: Bool
     var trackID: String?
+    /// Seconds into the track at `asOf`, and its length, where known.
+    var position: TimeInterval?
+    var duration: TimeInterval?
+    var asOf = Date()
+
+    /// How far through the track is, from 0 to 1.
+    func progress(at date: Date) -> Double? {
+        guard let position, let duration, duration > 0 else { return nil }
+        let now = position + (isPlaying ? max(date.timeIntervalSince(asOf), 0) : 0)
+        return min(max(now / duration, 0), 1)
+    }
 }
 
 /// A long-running task reported by another tool — typically an AI agent such
@@ -126,9 +158,12 @@ final class ActivityCenter: ObservableObject {
                                artist: info["Artist"] as? String ?? "",
                                album: info["Album"] as? String,
                                isPlaying: state == "Playing",
-                               trackID: info["Track ID"] as? String)
+                               trackID: info["Track ID"] as? String,
+                               position: (info["Playback Position"] as? NSNumber)?.doubleValue,
+                               duration: ((info["Duration"] ?? info["Total Time"]) as? NSNumber).map { $0.doubleValue / 1000 })
         let isNewTrack = track.title != nowPlaying?.title || track.artist != nowPlaying?.artist
         nowPlaying = track
+        if track.position == nil { syncPosition() }   // Music doesn't say
 
         if isNewTrack {
             Task {
@@ -174,6 +209,32 @@ final class ActivityCenter: ObservableObject {
         guard artworkKey == key, let imageURL,
               let data = try? await URLSession.shared.data(from: imageURL).0 else { return }
         artwork = NSImage(data: data)
+    }
+
+    /// Ask the app where it is in the track, since skipping around within one
+    /// isn't broadcast. Only if LiveWall may already control it.
+    func syncPosition() {
+        guard let track = nowPlaying else { return }
+        let app = track.app
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard app.isControllable else { return }
+            let source = "tell application \"\(app.rawValue)\" to return {player position, duration of current track, name of current track}"
+            var error: NSDictionary?
+            guard let reply = NSAppleScript(source: source)?.executeAndReturnError(&error), error == nil,
+                  reply.numberOfItems == 3, let position = reply.atIndex(1)?.doubleValue,
+                  let length = reply.atIndex(2)?.doubleValue else { return }
+            let name = reply.atIndex(3)?.stringValue
+            let asOf = Date()
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { [weak self] in
+                    guard let self, var current = nowPlaying, current.app == app, current.title == name else { return }
+                    current.position = position
+                    current.duration = app == .spotify ? length / 1000 : length   // Spotify counts in ms
+                    current.asOf = asOf
+                    nowPlaying = current
+                }
+            }
+        }
     }
 
     enum MusicCommand: String {

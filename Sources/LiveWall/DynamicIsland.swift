@@ -61,7 +61,11 @@ final class IslandModel: ObservableObject {
     static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
 
     var isHovering = false {
-        didSet { if isHovering != oldValue { updateMode() } }
+        didSet {
+            guard isHovering != oldValue else { return }
+            updateMode()
+            if isHovering { activities.syncPosition() }
+        }
     }
 
     var isPlaying: Bool { pauseReason == nil }
@@ -130,8 +134,8 @@ final class IslandModel: ObservableObject {
         activities.enabledSources.contains(.music) ? settings.spotifyItems : []
     }
 
-    /// With music on, the playlists sit in a menu on its card; otherwise they
-    /// get a row of their own.
+    /// With music on, the playlists sit beside the player; otherwise they get
+    /// a row of their own.
     var showsSpotifyRow: Bool { activities.nowPlaying == nil && !spotifyItems.isEmpty }
 
     /// Start a saved playlist, saying so if Spotify didn't take it.
@@ -449,53 +453,18 @@ struct DynamicIslandView: View {
         .frame(height: model.tokensCardHeight, alignment: .top)
     }
 
+    /// Saved playlists on the left, what's playing on the right.
     private var musicCard: some View {
         HStack(spacing: 12) {
-            artwork(activities.artwork, size: CGSize(width: 40, height: 40), radius: 8, fallback: "music.note")
-            VStack(alignment: .leading, spacing: 1) {
-                Text(activities.nowPlaying?.title ?? "")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(activities.nowPlaying?.artist ?? "")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .lineLimit(1)
+            if !model.spotifyItems.isEmpty {
+                SpotifyShelfRow(items: model.spotifyItems, compact: model.spotifyItems.count > 1) { model.play($0) }
+                    .frame(width: model.spotifyItems.count > 1 ? 112 : 120)
             }
-            Spacer(minLength: 8)
-            HStack(spacing: 6) {
-                IslandButton(icon: "backward.fill", label: "Previous", size: 26) { activities.send(.previous) }
-                IslandButton(icon: activities.isMusicPlaying ? "pause.fill" : "play.fill",
-                             label: activities.isMusicPlaying ? "Pause music" : "Play music",
-                             prominent: true, size: 30) { activities.send(.playPause) }
-                IslandButton(icon: "forward.fill", label: "Next", size: 26) { activities.send(.next) }
-                playlistMenu
+            if let track = activities.nowPlaying {
+                MusicPlayer(track: track, artwork: activities.artwork) { activities.send($0) }
             }
         }
         .frame(height: M.musicCard)
-    }
-
-    /// Saved Spotify playlists, and the way to add another.
-    private var playlistMenu: some View {
-        Menu {
-            ForEach(model.spotifyItems) { item in
-                Button(item.name) { model.play(item) }
-            }
-            if !model.spotifyItems.isEmpty { Divider() }
-            Button("Add from Spotify…") { (NSApp.delegate as? AppDelegate)?.showSettings() }
-        } label: {
-            Image(systemName: "music.note.list")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 26, height: 26)
-                .background(.white.opacity(0.1), in: .circle)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("Playlists")
-        .accessibilityLabel("Playlists")
     }
 
     private var wallpaperCard: some View {
@@ -754,12 +723,95 @@ private struct TokenFigure: View {
     }
 }
 
+/// What's playing: play/pause, artist and title, how far through it is, and
+/// the artwork badged with the app it's playing in. Pointing at it swaps the
+/// progress bar for previous and next.
+private struct MusicPlayer: View {
+    let track: NowPlaying
+    let artwork: NSImage?
+    let send: (ActivityCenter.MusicCommand) -> Void
+    private static let barWidth: CGFloat = 92
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            IslandButton(icon: track.isPlaying ? "pause.fill" : "play.fill",
+                         label: track.isPlaying ? "Pause music" : "Play music",
+                         prominent: true, size: 26, fill: .white) { send(.playPause) }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(track.artist)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.6))
+                Text(track.title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help("\(track.title), \(track.artist)")
+            ZStack(alignment: .trailing) {
+                if hovering {
+                    HStack(spacing: 6) {
+                        IslandButton(icon: "backward.fill", label: "Previous", size: 26) { send(.previous) }
+                        IslandButton(icon: "forward.fill", label: "Next", size: 26) { send(.next) }
+                    }
+                } else {
+                    progressBar
+                }
+            }
+            .frame(width: Self.barWidth, alignment: .trailing)
+            cover
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 5)
+        .frame(height: IslandModel.Metrics.musicCard)
+        .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+        .onHover { over in withAnimation(Brand.spring) { hovering = over } }
+    }
+
+    /// Ticks once a second, and only while the island is open to show it.
+    private var progressBar: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            if let progress = track.progress(at: context.date) {
+                Capsule().fill(.white.opacity(0.2))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(.white).frame(width: Self.barWidth * progress)
+                    }
+                    .clipShape(.capsule)
+                    .frame(width: Self.barWidth, height: 3)
+                    .accessibilityLabel("\(Int(progress * 100))% played")
+            }
+        }
+    }
+
+    private var cover: some View {
+        Group {
+            if let artwork {
+                Image(nsImage: artwork).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                Rectangle().fill(.white.opacity(0.12))
+                    .overlay { Image(systemName: "music.note").foregroundStyle(.white.opacity(0.5)) }
+            }
+        }
+        .frame(width: 38, height: 38)
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if let icon = track.app.icon {
+                Image(nsImage: icon).resizable().frame(width: 15, height: 15).offset(x: 3, y: -3)
+                    .accessibilityLabel(track.app.rawValue)
+            }
+        }
+    }
+}
+
 /// A round icon button for the expanded island.
 private struct IslandButton: View {
     let icon: String
     let label: String
     var prominent = false
     var size: CGFloat = 30
+    var fill = Brand.accent   // when prominent
     let action: () -> Void
     @State private var hovering = false
 
@@ -769,7 +821,7 @@ private struct IslandButton: View {
                 .font(.system(size: (size * 0.43).rounded(), weight: .semibold))
                 .foregroundStyle(prominent ? Color.black : .white)
                 .frame(width: size, height: size)
-                .background(prominent ? AnyShapeStyle(Brand.accent)
+                .background(prominent ? AnyShapeStyle(fill)
                                       : AnyShapeStyle(.white.opacity(hovering ? 0.2 : 0.1)), in: .circle)
                 .contentTransition(.symbolEffect(.replace))
         }

@@ -185,21 +185,24 @@ struct SpotifyArtwork: View {
 /// The island's row of saved Spotify items; click one to play it.
 struct SpotifyShelfRow: View {
     let items: [SpotifyItem]
+    /// Artwork only, to fit several beside the player.
+    var compact = false
     let play: (SpotifyItem) -> Void
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                ForEach(items) { item in SpotifyChip(item: item) { play(item) } }
+                ForEach(items) { item in SpotifyChip(item: item, compact: compact) { play(item) } }
             }
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)   // hidden still leaves room for one with a mouse
         .frame(height: IslandModel.Metrics.spotifyRow)
     }
 }
 
 private struct SpotifyChip: View {
     let item: SpotifyItem
+    let compact: Bool
     let action: () -> Void
     @State private var hovering = false
 
@@ -213,15 +216,17 @@ private struct SpotifyChip: View {
                             Image(systemName: "play.fill").font(.system(size: 9)).foregroundStyle(.white)
                         }
                     }
-                Text(item.name)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .frame(maxWidth: 140, alignment: .leading)
-                    .fixedSize()
+                if !compact {
+                    Text(item.name)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .frame(maxWidth: 140, alignment: .leading)
+                        .fixedSize()
+                }
             }
             .padding(.leading, 5)
-            .padding(.trailing, 10)
+            .padding(.trailing, compact ? 5 : 10)
             .frame(height: IslandModel.Metrics.spotifyRow)
             .background(.white.opacity(hovering ? 0.2 : 0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
