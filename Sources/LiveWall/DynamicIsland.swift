@@ -42,6 +42,7 @@ final class IslandModel: ObservableObject {
 
     private var dismissTask: Task<Void, Never>?
     private var forward: AnyCancellable?
+    private var spotifyChanges: AnyCancellable?
 
     init(settings: AppSettings, activities: ActivityCenter, geometry: IslandGeometry) {
         self.settings = settings
@@ -50,6 +51,9 @@ final class IslandModel: ObservableObject {
         // Re-render (and resize) whenever music or activities change.
         forward = activities.objectWillChange.sink { [weak self] _ in
             withAnimation(Self.spring) { self?.objectWillChange.send() }
+        }
+        spotifyChanges = settings.$spotifyItems.dropFirst().sink { [weak self] _ in
+            self?.objectWillChange.send()
         }
         activities.onEvent = { [weak self] in self?.announce($0) }
     }
@@ -91,7 +95,8 @@ final class IslandModel: ObservableObject {
     // MARK: Layout
 
     enum Metrics {
-        static let musicCard: CGFloat = 64
+        static let musicCard: CGFloat = 44
+        static let spotifyRow: CGFloat = 32
         static let activityRow: CGFloat = 40
         static let wallpaperCard: CGFloat = 104
         static let limitsHeader: CGFloat = 14
@@ -119,6 +124,24 @@ final class IslandModel: ObservableObject {
 
     /// Activities that didn't fit.
     var hiddenActivityCount: Int { activities.ordered.count - visibleActivities.count }
+
+    /// Saved Spotify playlists to offer, while the music source is on.
+    var spotifyItems: [SpotifyItem] {
+        activities.enabledSources.contains(.music) ? settings.spotifyItems : []
+    }
+
+    /// With music on, the playlists sit in a menu on its card; otherwise they
+    /// get a row of their own.
+    var showsSpotifyRow: Bool { activities.nowPlaying == nil && !spotifyItems.isEmpty }
+
+    /// Start a saved playlist, saying so if Spotify didn't take it.
+    func play(_ item: SpotifyItem) {
+        item.play { [weak self] worked in
+            guard !worked else { return }
+            self?.announce(IslandEvent(icon: "exclamationmark.triangle.fill", title: "Couldn't play \(item.name)",
+                                       subtitle: "Check Spotify, and Automation in System Settings", duration: 6))
+        }
+    }
 
     /// Tools with plan limits to show, in a steady order.
     var limitTools: [LimitTool] {
@@ -154,6 +177,7 @@ final class IslandModel: ObservableObject {
         case .expanded:
             var cards: [CGFloat] = [Metrics.wallpaperCard]
             if activities.nowPlaying != nil { cards.append(Metrics.musicCard) }
+            if showsSpotifyRow { cards.append(Metrics.spotifyRow) }
             if !limitTools.isEmpty { cards.append(limitsCardHeight) }
             if !tokenTools.isEmpty { cards.append(tokensCardHeight) }
             cards += visibleActivities.map { _ in Metrics.activityRow }
@@ -367,6 +391,9 @@ struct DynamicIslandView: View {
             if !model.limitTools.isEmpty { limitsCard }
             if !model.tokenTools.isEmpty { tokensCard }
             if activities.nowPlaying != nil { musicCard }
+            if model.showsSpotifyRow {
+                SpotifyShelfRow(items: model.spotifyItems) { model.play($0) }
+            }
             wallpaperCard
         }
         .padding(M.padding)
@@ -424,25 +451,51 @@ struct DynamicIslandView: View {
 
     private var musicCard: some View {
         HStack(spacing: 12) {
-            artwork(activities.artwork, size: CGSize(width: 52, height: 52), radius: 10, fallback: "music.note")
-            VStack(alignment: .leading, spacing: 2) {
+            artwork(activities.artwork, size: CGSize(width: 40, height: 40), radius: 8, fallback: "music.note")
+            VStack(alignment: .leading, spacing: 1) {
                 Text(activities.nowPlaying?.title ?? "")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(activities.nowPlaying?.artist ?? "")
-                    .font(.system(size: 12))
+                    .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            IslandButton(icon: "backward.fill", label: "Previous") { activities.send(.previous) }
-            IslandButton(icon: activities.isMusicPlaying ? "pause.fill" : "play.fill",
-                         label: activities.isMusicPlaying ? "Pause music" : "Play music",
-                         prominent: true) { activities.send(.playPause) }
-            IslandButton(icon: "forward.fill", label: "Next") { activities.send(.next) }
+            HStack(spacing: 6) {
+                IslandButton(icon: "backward.fill", label: "Previous", size: 26) { activities.send(.previous) }
+                IslandButton(icon: activities.isMusicPlaying ? "pause.fill" : "play.fill",
+                             label: activities.isMusicPlaying ? "Pause music" : "Play music",
+                             prominent: true, size: 30) { activities.send(.playPause) }
+                IslandButton(icon: "forward.fill", label: "Next", size: 26) { activities.send(.next) }
+                playlistMenu
+            }
         }
         .frame(height: M.musicCard)
+    }
+
+    /// Saved Spotify playlists, and the way to add another.
+    private var playlistMenu: some View {
+        Menu {
+            ForEach(model.spotifyItems) { item in
+                Button(item.name) { model.play(item) }
+            }
+            if !model.spotifyItems.isEmpty { Divider() }
+            Button("Add from Spotify…") { (NSApp.delegate as? AppDelegate)?.showSettings() }
+        } label: {
+            Image(systemName: "music.note.list")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 26, height: 26)
+                .background(.white.opacity(0.1), in: .circle)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Playlists")
+        .accessibilityLabel("Playlists")
     }
 
     private var wallpaperCard: some View {
@@ -706,15 +759,16 @@ private struct IslandButton: View {
     let icon: String
     let label: String
     var prominent = false
+    var size: CGFloat = 30
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: prominent ? 15 : 13, weight: .semibold))
+                .font(.system(size: (size * 0.43).rounded(), weight: .semibold))
                 .foregroundStyle(prominent ? Color.black : .white)
-                .frame(width: prominent ? 36 : 30, height: prominent ? 36 : 30)
+                .frame(width: size, height: size)
                 .background(prominent ? AnyShapeStyle(Brand.accent)
                                       : AnyShapeStyle(.white.opacity(hovering ? 0.2 : 0.1)), in: .circle)
                 .contentTransition(.symbolEffect(.replace))
@@ -741,7 +795,8 @@ final class DynamicIslandController {
     private let tokenWatcher = TokenUsageWatcher()
     private let panel: NSPanel
     private var monitors: [Any] = []
-    private static let canvas = CGSize(width: 560, height: 620)
+    /// Tall enough for every card at once.
+    private static let canvas = CGSize(width: 560, height: 780)
 
     /// The display with the menu bar — the external monitor when one is
     /// plugged in and set as main, otherwise the built-in screen.

@@ -94,6 +94,7 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 **Dynamic Island**
 - A live-activity pill that grows out of the MacBook notch, or sits at the top edge of an external monitor
 - Shows **Claude Code**, **ChatGPT / Codex** and **Claude app** activity, **music** from Spotify and Apple Music (with controls), and your wallpaper
+- **Saved Spotify playlists**: paste a link in Settings, then play it from the island
 - A public hook (`com.livewall.activity`) so any tool can post activity
 
 **Power and performance**

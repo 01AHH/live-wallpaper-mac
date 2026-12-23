@@ -74,6 +74,8 @@ final class AppSettings: ObservableObject {
     /// Which kinds of activity the island shows.
     @Published var islandSources: Set<IslandSource> { didSet { persist() } }
     @Published var appearance: AppAppearance { didSet { persist() } }
+    /// Playlists and the like the island can play, in the order they were added.
+    @Published var spotifyItems: [SpotifyItem] { didSet { persist() } }
 
     static let speedRange: ClosedRange<Double> = 0.25...1.5
 
@@ -98,6 +100,8 @@ final class AppSettings: ObservableObject {
         islandSources = (defaults.stringArray(forKey: Keys.islandSources)?.compactMap(IslandSource.init(rawValue:)))
             .map(Set.init) ?? [.music, .claudeCode, .chatGPT]
         appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
+        spotifyItems = defaults.data(forKey: Keys.spotifyItems)
+            .flatMap { try? JSONDecoder().decode([SpotifyItem].self, from: $0) } ?? []
     }
 
     /// `~/Movies/LiveWall`, created if it doesn't exist yet.
@@ -157,6 +161,7 @@ final class AppSettings: ObservableObject {
         defaults.set(pauseWhenHot, forKey: Keys.pauseWhenHot)
         defaults.set(islandSources.map(\.rawValue).sorted(), forKey: Keys.islandSources)
         defaults.set(appearance.rawValue, forKey: Keys.appearance)
+        defaults.set(try? JSONEncoder().encode(spotifyItems), forKey: Keys.spotifyItems)
     }
 
     private enum Keys {
@@ -173,5 +178,6 @@ final class AppSettings: ObservableObject {
         static let pauseWhenHot    = "pauseWhenHot"
         static let islandSources = "islandSources"
         static let appearance    = "appearance"
+        static let spotifyItems  = "spotifyItems"
     }
 }

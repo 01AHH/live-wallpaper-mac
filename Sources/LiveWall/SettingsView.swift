@@ -60,6 +60,8 @@ struct SettingsView: View {
                 }
             }
 
+            SpotifySettingsSection(settings: settings)
+
             Section("General") {
                 Toggle("Launch at login", isOn: Binding(
                     get: { launchAtLogin },
