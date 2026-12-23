@@ -217,11 +217,13 @@ struct ControlPanelView: View {
         Menu {
             Toggle("Show Dynamic Island", isOn: $settings.showIsland)
             Section("Show activity from") {
-                ForEach(IslandSource.allCases.filter { $0 != .planLimits }) { sourceToggle($0) }
+                ForEach(IslandSource.allCases.filter { !$0.isTracker }) { sourceToggle($0) }
             }
             Section("Track") {
                 sourceToggle(.planLimits)
                     .help("How much of your Claude and ChatGPT limits is used, and when they reset. Read from this Mac.")
+                sourceToggle(.tokenUsage)
+                    .help("Tokens Claude Code and Codex have used today, this week, this month and this year. Read from this Mac, updated live.")
             }
             if !ChatAppWatcher.isTrusted {
                 Section {

@@ -96,6 +96,7 @@ final class IslandModel: ObservableObject {
         static let wallpaperCard: CGFloat = 104
         static let limitsHeader: CGFloat = 14
         static let limitsRow: CGFloat = 34
+        static let tokensRow: CGFloat = 30
         static let spacing: CGFloat = 10
         static let padding: CGFloat = 14
         static let maxActivities = 4
@@ -129,6 +130,16 @@ final class IslandModel: ObservableObject {
         return Metrics.limitsHeader + rows * Metrics.limitsRow + rows * 6
     }
 
+    /// Tools with token counts to show, in a steady order.
+    var tokenTools: [LimitTool] {
+        activities.enabledSources.contains(.tokenUsage) ? LimitTool.allCases.filter { activities.tokens[$0] != nil } : []
+    }
+
+    var tokensCardHeight: CGFloat {
+        let rows = CGFloat(tokenTools.count)
+        return Metrics.limitsHeader + rows * Metrics.tokensRow + rows * 6
+    }
+
     /// The island's current size, which the window controller also uses to
     /// decide where clicks should land.
     var size: CGSize {
@@ -144,6 +155,7 @@ final class IslandModel: ObservableObject {
             var cards: [CGFloat] = [Metrics.wallpaperCard]
             if activities.nowPlaying != nil { cards.append(Metrics.musicCard) }
             if !limitTools.isEmpty { cards.append(limitsCardHeight) }
+            if !tokenTools.isEmpty { cards.append(tokensCardHeight) }
             cards += visibleActivities.map { _ in Metrics.activityRow }
             if hiddenActivityCount > 0 { cards.append(Metrics.moreLine) }
             let content = cards.reduce(0, +) + Metrics.spacing * CGFloat(cards.count - 1)
@@ -353,6 +365,7 @@ struct DynamicIslandView: View {
                     .frame(height: M.moreLine)
             }
             if !model.limitTools.isEmpty { limitsCard }
+            if !model.tokenTools.isEmpty { tokensCard }
             if activities.nowPlaying != nil { musicCard }
             wallpaperCard
         }
@@ -382,6 +395,31 @@ struct DynamicIslandView: View {
             }
         }
         .frame(height: model.limitsCardHeight, alignment: .top)
+    }
+
+    /// Tokens used today, this week, this month and this year, per tool.
+    private var tokensCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Tokens")
+                .font(.system(size: 10, weight: .semibold))
+                .textCase(.uppercase)
+                .tracking(1)
+                .foregroundStyle(Brand.glow)
+                .frame(height: M.limitsHeader)
+            ForEach(model.tokenTools) { tool in
+                HStack(alignment: .center, spacing: 14) {
+                    Text(tool.label)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 64, alignment: .leading)
+                    ForEach(UsagePeriod.allCases) { period in
+                        TokenFigure(period: period, count: activities.tokens[tool]?[period] ?? TokenCount())
+                    }
+                }
+                .frame(height: M.tokensRow)
+            }
+        }
+        .frame(height: model.tokensCardHeight, alignment: .top)
     }
 
     private var musicCard: some View {
@@ -638,6 +676,31 @@ private struct LimitGauge: View {
     }
 }
 
+/// One period's token total, ticking up as replies come in.
+private struct TokenFigure: View {
+    let period: UsagePeriod
+    let count: TokenCount
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(period.label)
+                .font(.system(size: 10, weight: .semibold))
+                .textCase(.uppercase)
+                .tracking(1)
+                .foregroundStyle(.white.opacity(0.5))
+            Text(TokenCount.compact(count.total))
+                .font(.system(size: 13, weight: .medium, design: .monospaced))
+                .foregroundStyle(period == .today ? Brand.accent : .white.opacity(0.85))
+                .contentTransition(.numericText(value: Double(count.total)))
+                .animation(.spring(duration: 0.5), value: count.total)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .help("Input \(count.input.formatted()), output \(count.output.formatted()), "
+              + "cache writes \(count.cacheWrite.formatted()), cache reads \(count.cacheRead.formatted())")
+    }
+}
+
 /// A round icon button for the expanded island.
 private struct IslandButton: View {
     let icon: String
@@ -675,6 +738,7 @@ final class DynamicIslandController {
     private let codexWatcher = CodexSessionWatcher()
     private let chatAppWatcher = ChatAppWatcher()
     private let limitsWatcher = PlanLimitsWatcher()
+    private let tokenWatcher = TokenUsageWatcher()
     private let panel: NSPanel
     private var monitors: [Any] = []
     private static let canvas = CGSize(width: 560, height: 620)
@@ -715,6 +779,7 @@ final class DynamicIslandController {
         }
         activities.onOpen = { [weak chatAppWatcher] in chatAppWatcher?.opened($0) }
         limitsWatcher.onChange = { [weak activities] in activities?.limits = $0 }
+        tokenWatcher.onChange = { [weak activities] in activities?.tokens = $0 }
 
         let track: (NSEvent) -> Void = { [weak self] _ in self?.trackMouse() }
         if let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: track) {
@@ -731,6 +796,7 @@ final class DynamicIslandController {
         activities.enabledSources = sources
         if sources.contains(.chatGPT) { codexWatcher.start() } else { codexWatcher.stop() }
         if sources.contains(.planLimits) { limitsWatcher.start() } else { limitsWatcher.stop() }
+        if sources.contains(.tokenUsage) { tokenWatcher.start() } else { tokenWatcher.stop() }
 
         var apps: [ChatAppWatcher.App] = []
         if sources.contains(.chatGPT) { apps.append(.init(bundleID: "com.openai.codex", source: "ChatGPT")) }

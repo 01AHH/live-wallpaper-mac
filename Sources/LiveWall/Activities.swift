@@ -65,6 +65,8 @@ final class ActivityCenter: ObservableObject {
     @Published private(set) var activities: [LiveActivity] = []
     /// Claude and ChatGPT plan limits, when that source is on.
     @Published var limits: [LimitTool: [PlanLimit]] = [:]
+    /// Tokens used per tool, today, this week, month and year, when that source is on.
+    @Published var tokens: TokenTotals = [:]
 
     /// Something worth announcing happened (new track, task finished…).
     var onEvent: ((IslandEvent) -> Void)?

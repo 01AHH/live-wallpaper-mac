@@ -7,6 +7,12 @@ enum IslandSource: String, CaseIterable, Identifiable {
     /// Not a source of activities itself: how much of the Claude and ChatGPT
     /// plan limits is used. Off unless chosen. (Saved as "usage".)
     case planLimits = "usage"
+    /// Not a source of activities either: tokens used today, this week,
+    /// month and year, read from Claude Code's and Codex's logs. Off unless chosen.
+    case tokenUsage = "tokens"
+
+    /// Things the island tracks, rather than activities it lists.
+    var isTracker: Bool { self == .planLimits || self == .tokenUsage }
 
     var id: String { rawValue }
 
@@ -17,6 +23,7 @@ enum IslandSource: String, CaseIterable, Identifiable {
         case .chatGPT:    return "ChatGPT & Codex"
         case .claudeApp:  return "Claude app chats"
         case .planLimits: return "Claude & ChatGPT plan limits"
+        case .tokenUsage: return "Token usage"
         }
     }
 
@@ -27,6 +34,7 @@ enum IslandSource: String, CaseIterable, Identifiable {
         case .chatGPT:    return "bubble.left.and.text.bubble.right"
         case .claudeApp:  return "sparkles"
         case .planLimits: return "gauge.with.dots.needle.50percent"
+        case .tokenUsage: return "chart.bar.xaxis"
         }
     }
 
