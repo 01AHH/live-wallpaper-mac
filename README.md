@@ -5,7 +5,7 @@
 <h1 align="center">LiveWall</h1>
 
 <p align="center">
-  <strong>Live video wallpapers for your Mac — with a Dynamic Island for music and AI activity.</strong><br>
+  <strong>Live video wallpapers for your Mac, with a Dynamic Island for music and AI activity.</strong><br>
   Looping 4K wallpapers behind your desktop icons, per-display wallpapers, power-aware playback,
   and a free online gallery you can add from in one click.
 </p>
@@ -74,10 +74,10 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 ## Features
 
 **Wallpaper playback**
-- Looping video wallpapers rendered at desktop level — behind your icons, click-through
+- Looping video wallpapers rendered at desktop level, behind your icons, click-through
 - **Fill / Fit / Stretch** scaling, with a live miniature of your real monitor layout showing what each does
 - **Per-video playback speed** (0.25×–1.5×), remembered for each wallpaper
-- Changes **morph in place** and new videos **cross-fade** — no restart, no black flash
+- Changes **morph in place** and new videos **cross-fade**, with no restart or black flash
 
 **Multiple displays**
 - **Span** one continuous video across every display, or give **each display its own wallpaper**
@@ -87,14 +87,16 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 **Library**
 - Any folder of `.mp4` / `.mov` / `.m4v` files; new files appear immediately
 - **Tags** with a sidebar filter, search, live hover previews
-- **Remove wallpapers** with *Move to Trash* (right-click) — recoverable, and its tags, speed and display choices are cleaned up
-- **Online Gallery** in the sidebar — download free 4K wallpapers straight into the library
-- **Add from the website** — pick wallpapers on the gallery site and click *Add to LiveWall*
+- **Remove wallpapers** with *Move to Trash* (right-click): recoverable, and its tags, speed and display choices are cleaned up
+- **Online Gallery** in the sidebar: download free 4K wallpapers straight into the library
+- **Add from the website**: pick wallpapers on the gallery site and click *Add to LiveWall*
 
 **Dynamic Island**
 - A live-activity pill that grows out of the MacBook notch, or sits at the top edge of an external monitor
-- Shows **Claude Code**, **ChatGPT / Codex** and **Claude app** activity, **music** from Spotify and Apple Music (with controls), and your wallpaper
-- **Saved Spotify playlists**: paste a link in Settings, then play it from the island
+- **AI activity** from Claude Code, ChatGPT / Codex and the Claude app: click a task to go back to its chat or terminal
+- **Music player** for Spotify and Apple Music: artwork, a progress bar, play/pause, previous and next
+- **Saved Spotify playlists** beside the player: paste a link in Settings, then play it with one click
+- Optional trackers for **Claude and ChatGPT plan limits** and **token usage**
 - A public hook (`com.livewall.activity`) so any tool can post activity
 
 **Power and performance**
@@ -103,6 +105,7 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 
 **Everything else**
 - Menu-bar app (no Dock icon) with quick controls; **launch at login**
+- **Settings window** (⌘,) with every preference in one place, and a **System / Light / Dark** theme
 - Liquid Glass design (macOS 26) with a single "golden hour" amber accent
 
 ## LiveWall vs Wallpaper Engine
@@ -114,14 +117,14 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 | Video wallpapers | Yes | Yes |
 | Per-display wallpapers | Yes | Yes |
 | Pause on fullscreen / battery / heat | Yes | Yes |
-| Dynamic Island (music, AI activity) | Yes | — |
+| Dynamic Island (music, AI activity) | Yes | No |
 | Add from a website in one click | Yes | Via Steam Workshop |
 | Interactive / scene wallpapers | Not yet ([#15](https://github.com/01AHH/live-wallpaper-mac/issues/15)) | Yes |
-| Playlists and rotation | Not yet ([#4](https://github.com/01AHH/live-wallpaper-mac/issues/4)) | Yes |
+| Wallpaper playlists and rotation | Not yet ([#4](https://github.com/01AHH/live-wallpaper-mac/issues/4)) | Yes |
 
 ## Requirements
 
-- **macOS 26 (Tahoe)** or later — the interface uses the Liquid Glass APIs
+- **macOS 26 (Tahoe)** or later: the interface uses the Liquid Glass APIs
 - An **Apple silicon** Mac (M1 or newer)
 - To build from source: the Xcode Command Line Tools (Swift 6)
 - To package releases: `create-dmg` (`brew install create-dmg`)
@@ -129,15 +132,15 @@ These are mockups of the real interface, drawn in HTML on the [home page](https:
 
 ## Install
 
-1. Download LiveWall from **[livewallpapermac.vercel.app/download](https://livewallpapermac.vercel.app/download)** — the download starts automatically and the page walks you through the next steps.
+1. Download LiveWall from **[livewallpapermac.vercel.app/download](https://livewallpapermac.vercel.app/download)**. The download starts automatically and the page walks you through the next steps.
 2. Open it and drag **LiveWall** onto **Applications**.
 3. Open LiveWall from Applications.
 
-> LiveWall isn't signed with an Apple Developer ID yet, so macOS blocks the first launch. That's expected — see below.
+> LiveWall isn't signed with an Apple Developer ID yet, so macOS blocks the first launch. That's expected: see below.
 
 ### First launch
 
-Opened straight from the `.dmg` or Downloads, LiveWall offers to **Move to Applications**, copies itself there, relaunches and ejects the installer. The first time it runs, a full-screen welcome — *"Welcome to your new Mac."* — walks you through choosing your first wallpaper (it plays behind the welcome as soon as you pick it), the Dynamic Island, and launch-at-login and power saving. Step through it with the **← →** arrow keys if you like. **Skip**, **Esc**, **⌘W** or **⌘Q** close it at any step, and if you switch to another app it steps back so it never covers your screen. Replay it any time from the menu bar (**Show Welcome…**).
+Opened straight from the `.dmg` or Downloads, LiveWall offers to **Move to Applications**, copies itself there, relaunches and ejects the installer. The first time it runs, a full-screen welcome, *"Welcome to your new Mac."*, walks you through choosing your first wallpaper (it plays behind the welcome as soon as you pick it), the Dynamic Island, and launch-at-login and power saving. Step through it with the **← →** arrow keys if you like. **Skip**, **Esc**, **⌘W** or **⌘Q** close it at any step, and if you switch to another app it steps back so it never covers your screen. Replay it any time from the menu bar (**Show Welcome…**).
 
 ### Gatekeeper
 
@@ -151,11 +154,13 @@ The full illustrated guide is at **[livewallpapermac.vercel.app/setup](https://l
 
 ### Updates
 
-Download the new `.dmg`, quit LiveWall from its menu-bar icon, and replace the app in Applications. Your library, tags, speeds and settings are kept. You may need *Open Anyway* again, and to re-allow Accessibility if you use Claude app tracking.
+Download the new `.dmg`, quit LiveWall from its menu-bar icon, and replace the app in Applications. Your library, tags, speeds and settings are kept. You may need *Open Anyway* again. If Claude app chats stop showing, turn LiveWall off and on again in Privacy & Security → Accessibility.
+
+LiveWall can also update itself with [Sparkle](https://sparkle-project.org) (menu bar → **Check for Updates…**). That starts working once the first release with an update feed is published (see the [roadmap](#roadmap)); until then, update by hand. This README describes the code on `main`, which can be ahead of the download.
 
 ## Quick start
 
-1. Open LiveWall — its window appears, and its icon sits in the menu bar.
+1. Open LiveWall. Its window appears, and its icon sits in the menu bar.
 2. Choose **Online Gallery** in the sidebar and click **Get** on a wallpaper (or use *Add to LiveWall* on the website).
 3. Click any wallpaper in your library to put it on the desktop.
 4. Hover the Dynamic Island at the top of the screen to see what's playing.
@@ -167,12 +172,12 @@ Download the new `.dmg`, quit LiveWall from its menu-bar icon, and replace the a
 | Area | What it does |
 |---|---|
 | Sidebar | *All Wallpapers*, *Untagged*, **Online Gallery**, and your tags (right-click a tag to rename or delete it) |
-| Toolbar | Library folder, **Fill / Fit / Stretch**, **Span Screens**, the **Dynamic Island** menu, and search |
+| Toolbar | Library folder, **Fill / Fit / Stretch**, **Span Screens**, the **Dynamic Island** menu, **Settings**, and search |
 | Now Playing banner | The current wallpaper playing live, its tags, the **speed** slider, Show in Finder and **Shuffle** |
 | *Your desktop* card | A miniature of your monitors showing exactly how the wallpaper will be laid out |
-| Grid | Your library — click to use, hover to preview, right-click to tag, show in Finder or **Move to Trash** |
+| Grid | Your library: click to use, hover to preview, right-click to tag, show in Finder or **Move to Trash** |
 
-Closing the window doesn't quit LiveWall; reopen it from the menu-bar icon (**Wallpaper Controls…**).
+Closing the window doesn't quit LiveWall; reopen it from the menu-bar icon (**Wallpaper Controls…**). It always opens at the same size, centred on the screen you're using. You can resize it while it's open.
 
 ### Getting wallpapers
 
@@ -182,7 +187,7 @@ Closing the window doesn't quit LiveWall; reopen it from the menu-bar icon (**Wa
 
 ### Removing wallpapers
 
-Right-click a wallpaper → **Move to Trash…** (or, in the Online Gallery, **Remove from Library…**). After you confirm, the file goes to the Trash — restore it from there if you change your mind — and its tags, speed and per-display choices are removed. If it was playing, the next wallpaper in your library takes over.
+Right-click a wallpaper → **Move to Trash…** (or, in the Online Gallery, **Remove from Library…**). After you confirm, the file goes to the Trash (restore it from there if you change your mind), and its tags, speed and per-display choices are removed. If it was playing, the next wallpaper in your library takes over.
 
 ### Multiple displays
 
@@ -195,22 +200,27 @@ The slider under the wallpaper's name runs from 0.25× to 1.5× in 0.05× steps 
 
 ### Menu bar
 
-The menu-bar icon shows the current wallpaper and why it's paused (if it is), plus **Pause/Resume** (P), **Next Wallpaper** (N), **Speed**, **Wallpaper Controls…** (,), **Show Welcome…**, **Show Dynamic Island**, **Power Saving**, **Launch at Login** and **Quit** (Q).
+The menu-bar icon shows the current wallpaper and why it's paused (if it is), plus **Pause/Resume** (P), **Next Wallpaper** (N), **Speed**, **Wallpaper Controls…** (L), **Settings…** (,), **Show Welcome…**, **Show Dynamic Island**, **Power Saving**, **Launch at Login**, **Check for Updates…** and **Quit** (Q).
 
 ### Dynamic Island
 
-Events (a new wallpaper, a finished AI task, a new song) spring it open for a few seconds; hover it to expand into cards with controls. Click a finished or running AI task to go back to its chat or terminal. Turn it off, or choose its sources, from the **Dynamic Island** button in the toolbar.
+Events (a new wallpaper, a finished AI task, a new song) spring it open for a few seconds; hover it to expand into cards with controls. Click a finished or running AI task to go back to its chat or terminal. Hover a task and click **×** to clear it, or right-click to clear them all. Turn the island off, or choose its sources, from the **Dynamic Island** button in the toolbar or in Settings.
+
+**Music.** While a song is showing, the player sits on the right: play/pause, the artist and title, a progress bar, and the artwork badged with the app it's playing in. Point at it for previous and next.
+
+**Spotify playlists.** In Spotify, choose **Share → Copy link**, then paste the link in **Settings → Spotify** and click **Add**. Playlists, albums, artists, songs and podcasts all work, with no Spotify login. Saved items sit to the left of the player, or on a row of their own when no song is showing; click one to play it in the Spotify app. A private playlist may show as "Spotify playlist", because Spotify doesn't share its name.
 
 | Source | How it's tracked | Needs |
 |---|---|---|
 | Claude Code (terminal and the Claude app's Code tab) | Claude Code hooks → `livewall-claude-hook` | Hooks in `~/.claude/settings.json` |
 | ChatGPT and Codex | Session logs in `~/.codex/sessions` | Nothing |
-| Claude app chats | The app's Stop button, via Accessibility | Accessibility permission |
+| Claude app chats | Chats marked *Running* in the app's sidebar, or its Stop button, via Accessibility | Accessibility permission |
 | Claude and ChatGPT plan limits (off by default) | `~/.claude/rate-limit-cache.json` and the `rate_limits` in Codex's session logs; as fresh as the last reply | Nothing |
-| Music (Spotify, Apple Music) | The apps' track-change notifications; controls via AppleScript | Automation permission, asked once |
+| Token usage (off by default) | Token counts in Claude Code's logs (`~/.claude/projects`) and Codex's (`~/.codex/sessions`), for today, this week, this month and this year | Nothing |
+| Music (Spotify, Apple Music) | The apps' track-change notifications; controls, playlists and the position in a song via AppleScript | Automation permission for the controls, asked once per app |
 | Your wallpaper | Built in | Nothing |
 
-**Claude Code hooks** — add to `~/.claude/settings.json` (all `async`), using the scripts inside the app:
+**Claude Code hooks**: add to `~/.claude/settings.json` (all `async`), using the scripts inside the app:
 
 | Hook | Command |
 |---|---|
@@ -237,9 +247,9 @@ States are `running`, `attention` and `done`; updates with the same `--id` repla
 | Fill / Fit / Stretch | Fill | Crop to cover the screen, show the whole frame with bars, or distort to fit exactly |
 | Span Screens | On | One video across all displays, or one per display |
 | Speed | 1× (per wallpaper) | 0.25×–1.5×, applied live |
-| Per-display wallpaper | — | Set by clicking a monitor in the *Your desktop* card |
+| Per-display wallpaper | None | Set by clicking a monitor in the *Your desktop* card |
 
-### Power saving (menu bar → Power Saving)
+### Power saving (menu bar → Power Saving, or Settings)
 
 | Option | Default | What it does |
 |---|---|---|
@@ -247,7 +257,7 @@ States are `running`, `attention` and `done`; updates with the same `--id` repla
 | Pause in Low Power Mode | On | Pause while Low Power Mode is on |
 | Pause When Mac Is Hot | On | Pause at "serious" thermal pressure or above |
 
-### Dynamic Island (toolbar → Dynamic Island)
+### Dynamic Island (toolbar → Dynamic Island, or Settings)
 
 | Option | Default | What it does |
 |---|---|---|
@@ -256,11 +266,15 @@ States are `running`, `attention` and `done`; updates with the same `--id` repla
 | Claude Code | On | Activity reported by the Claude Code hooks |
 | ChatGPT & Codex | On | Turns from `~/.codex/sessions` |
 | Claude app chats | Off | Needs Accessibility permission |
+| Claude & ChatGPT plan limits | Off | How much of each limit is used, and when it resets |
+| Token usage | Off | Tokens Claude Code and Codex have used today, this week, this month and this year |
+| Spotify | Empty | Saved playlists and other Spotify links (Settings only) |
 
 ### General
 
 | Option | Default | What it does |
 |---|---|---|
+| Theme | System | System, Light or Dark. The welcome, the Dynamic Island and controls over video stay dark |
 | Library folder | `~/Movies/LiveWall` | Where wallpapers live (toolbar folder button) |
 | Launch at Login | On (set on first run) | Start LiveWall when you log in |
 
@@ -270,19 +284,19 @@ States are `running`, `attention` and `done`; updates with the same `--id` repla
 |---|---|
 | `.mp4`, `.mov`, `.m4v` with H.264 or HEVC | Played directly, hardware-decoded |
 | Videos with audio | Played muted |
-| WebM, VP9, AV1 | Not played — convert to HEVC first (e.g. with ffmpeg) |
+| WebM, VP9, AV1 | Not played. Convert to HEVC first (e.g. with ffmpeg) |
 | GIFs, images, web pages | Not yet ([#15](https://github.com/01AHH/live-wallpaper-mac/issues/15)) |
 
 ## Recommended clips
 
-- **HEVC (H.265)** at your display's resolution — the cheapest to decode
-- **Seamless loops** — a visible jump at the loop point is distracting
+- **HEVC (H.265)** at your display's resolution: the cheapest to decode
+- **Seamless loops**: a visible jump at the loop point is distracting
 - Calm motion and no burned-in text or logos
-- **60 fps** if you'll slow it down — 30 fps at 0.5× looks steppy
+- **60 fps** if you'll slow it down, as 30 fps at 0.5× looks steppy
 
 ## When LiveWall pauses
 
-- A display's wallpaper is hidden — a fullscreen app's Space, or windows covering it (each display pauses on its own)
+- A display's wallpaper is hidden: a fullscreen app's Space, or windows covering it (each display pauses on its own)
 - The displays are asleep
 - **Low Power Mode** is on (default)
 - The Mac is running **hot** (default)
@@ -306,22 +320,28 @@ The menu-bar menu's first line says why it's paused. Automatic pauses never pop 
 └──────────────────────────────────────────────┘
 ```
 
-- `WallpaperController` — the desktop windows, one *channel* (`AVQueuePlayer` + `AVPlayerLooper`) per distinct video, cross-fades, per-display pause from window occlusion
-- `PowerMonitor` — AC vs battery (IOKit), Low Power Mode, thermal state
-- `ControlPanel`, `LibraryTile`, `OnlineGallery` — the SwiftUI window, library grid and gallery
-- `DynamicIsland`, `Activities`, `AIWatchers` — the island, music and activity sources
-- `AppSettings`, `CategoryStore` — persisted settings and `categories.json` tags
+- `WallpaperController`: the desktop windows, one *channel* (`AVQueuePlayer` + `AVPlayerLooper`) per distinct video, cross-fades, per-display pause from window occlusion
+- `PowerMonitor`: AC vs battery (IOKit), Low Power Mode, thermal state
+- `ControlPanel`, `LibraryTile`, `OnlineGallery`: the SwiftUI window, library grid and gallery
+- `DynamicIsland`, `Activities`, `AIWatchers`: the island, music and activity sources
+- `SpotifyShelf`, `Limits`, `TokenUsage`: saved Spotify links, plan limits and token counts
+- `SettingsView`, `WindowPlacement`: the Settings window, and the standard size windows open at
+- `Updates`: Sparkle
+- `AppSettings`, `CategoryStore`: persisted settings and `categories.json` tags
 
 ## Privacy and permissions
 
 - LiveWall plays files from your disk; nothing about your library leaves your Mac.
-- The online gallery and stats are contacted only when you open the Online Gallery or download from it.
-- Gallery votes and download counts are keyed by a **salted hash of your IP address** — the address itself is never stored.
+- The online gallery and stats are contacted when you open the welcome or the Online Gallery, or download from them.
+- **Song artwork** is looked up online while Music is on: Spotify's public endpoint is sent the song's ID, and for Apple Music, Apple's search is sent the artist and album. Adding a Spotify link looks up its name and artwork the same way. Turn Music off to stop song lookups.
+- The installed app checks for updates once a day by fetching the update feed.
+- Plan limits and token usage are read from log files on your Mac and aren't sent anywhere.
+- Gallery votes and download counts are keyed by a **salted hash of your IP address**; the address itself is never stored.
 
 | Permission | Why | When it's asked |
 |---|---|---|
-| Accessibility | Spot the Stop button in the Claude/ChatGPT apps (never reads messages) | Only if you turn on *Claude app chats* |
-| Automation (Spotify, Music) | Play/pause and skip from the island | The first time you press a music control |
+| Accessibility | See which chats are running in the Claude and ChatGPT apps, by name, and open them when clicked | Only if you turn on *Claude app chats* |
+| Automation (Spotify, Music) | Play/pause, skip, play saved playlists and read the position in a song | The first time you press a music control or a playlist |
 | Login item | Launch at login | Added on first run; macOS shows a notification |
 
 ## Where your data lives
@@ -329,7 +349,7 @@ The menu-bar menu's first line says why it's paused. Automatic pauses never pop 
 ```
 ~/Movies/LiveWall/                         your wallpapers (or the folder you chose)
 └── categories.json                        tags
-~/Library/Preferences/com.arthurhinton.LiveWall.plist   settings, speeds, per-display choices
+~/Library/Preferences/com.arthurhinton.LiveWall.plist   settings, speeds, per-display choices, Spotify links
 /Applications/LiveWall.app/Contents/Resources/scripts/   livewall-activity, livewall-claude-hook
 ```
 
@@ -350,13 +370,19 @@ LiveWall must be in Applications and opened once before the browser knows about 
 If your menu bar is full, macOS hides icons behind the notch. Hold ⌘ and drag other icons out to make room, and check LiveWall is allowed in System Settings → Menu Bar. Opening LiveWall again from Applications always brings up its window.
 
 **The desktop is black or not moving.**
-Check the first line of the menu-bar menu — it says why playback is paused.
+Check the first line of the menu-bar menu: it says why playback is paused.
 
 **I can't see the Dynamic Island.**
 On an external monitor it hides when nothing's happening; move the pointer to the top-centre edge. Check *Show Dynamic Island* is ticked.
 
 **Claude app chats don't show.**
-Turn on *Claude app chats* and allow LiveWall in Privacy & Security → Accessibility (again after each update).
+Turn on *Claude app chats* and allow LiveWall in Privacy & Security → Accessibility. After an update, turn it off and on again there.
+
+**The island doesn't show the song that's playing.**
+LiveWall hears about songs when something changes, so if music was already playing when it opened, pause and play once.
+
+**Music controls or playlists do nothing.**
+Check that Spotify or Music is ticked under LiveWall in System Settings → Privacy & Security → Automation.
 
 ## FAQ
 
@@ -364,20 +390,20 @@ Turn on *Claude app chats* and allow LiveWall in Privacy & Security → Accessib
 Video is hardware-decoded and LiveWall idles at around 2% CPU; it pauses in Low Power Mode, when hot, when covered, and optionally on battery.
 
 **Can I use my own videos?**
-Yes — any `.mp4`, `.mov` or `.m4v` in the library folder.
+Yes: any `.mp4`, `.mov` or `.m4v` in the library folder.
 
 **Does it work on Intel Macs or older macOS?**
 Not currently: it needs macOS 26 and Apple silicon.
 
 **Can it show a live wallpaper on the lock screen?**
-Not yet — there's no public API for it. It's on the roadmap ([#7](https://github.com/01AHH/live-wallpaper-mac/issues/7)).
+Not yet: there's no public API for it. It's on the roadmap ([#7](https://github.com/01AHH/live-wallpaper-mac/issues/7)).
 
 **Why do some gallery wallpapers say "Licence unverified"?**
 Their source and licence haven't been checked; you may need a licence from the creator to use or share them.
 
 ## The online gallery
 
-**[livewallpapermac.vercel.app](https://livewallpapermac.vercel.app)** — a static site in [`web/`](web) on Vercel: the home page with the app's features (`index.html`), the gallery at [`/gallery`](https://livewallpapermac.vercel.app/gallery), `/download` and `/setup`. Clean URLs are on in `web/vercel.json`, so old `.html` links and `/features` redirect. Videos live in the Cloudflare R2 bucket `livewall-media` and votes/downloads from a Cloudflare Worker + D1 in [`web/stats/`](web/stats). Each wallpaper has a ♥ vote and a download count, and the grid can be sorted by *Most downloaded* or *Most loved*.
+**[livewallpapermac.vercel.app](https://livewallpapermac.vercel.app)** is a static site in [`web/`](web) on Vercel: the home page with the app's features (`index.html`), the gallery at [`/gallery`](https://livewallpapermac.vercel.app/gallery), `/download` and `/setup`. Clean URLs are on in `web/vercel.json`, so old `.html` links and `/features` redirect. Videos live in the Cloudflare R2 bucket `livewall-media` and votes/downloads from a Cloudflare Worker + D1 in [`web/stats/`](web/stats). Each wallpaper has a ♥ vote and a download count, and the grid can be sorted by *Most downloaded* or *Most loved*.
 
 Licensing: openly licensed entries (public domain, CC0, CC BY, own work) are credited to their source. Entries imported from a local library are published with `"unverified": true` and shown with a **Licence unverified** flag; `publish.mjs` refuses any other entry without an allowed licence, credit and source.
 
@@ -386,8 +412,8 @@ To deploy the website: `scripts/deploy-web.sh` (needs `npx vercel login` once). 
 To refresh the README screenshots after changing the home page's mockups: `python3 web/scripts/shoot_mockups.py` (needs Python Playwright and Chrome).
 
 To add wallpapers:
-1. **From longer footage** — `swift web/scripts/clip.swift <url> <start> <seconds> web/content <id>` cuts a 4K HEVC clip, a preview and a poster. Vetted candidates are in [`web/candidates.json`](web/candidates.json).
-2. **From a LiveWall library** — `python3 web/scripts/import_local.py --library Media --tag Japan` (or `--name 'lo-?fi' --label Lofi`).
+1. **From longer footage**: `swift web/scripts/clip.swift <url> <start> <seconds> web/content <id>` cuts a 4K HEVC clip, a preview and a poster. Vetted candidates are in [`web/candidates.json`](web/candidates.json).
+2. **From a LiveWall library**: `python3 web/scripts/import_local.py --library Media --tag Japan` (or `--name 'lo-?fi' --label Lofi`).
 3. Run `npm run publish-catalog` in `web/` (uploads to R2, skipping files already there), then commit `web/public/catalog.json`.
 
 Stats Worker: `npx wrangler deploy` in `web/stats/`; schema in `schema.sql`.
@@ -401,7 +427,7 @@ Stats Worker: `npx wrangler deploy` in `web/stats/`; schema in `schema.sql`.
    cd live-wallpaper-mac
    swift build -c release
    ./.build/release/LiveWall          # runs without launch at login or livewall:// links
-   scripts/release.sh 3.0 --install   # builds the full app bundle into /Applications
+   scripts/release.sh 3.9 --install   # builds the full app bundle into /Applications
    ```
 
 ### Project layout
@@ -420,21 +446,23 @@ docs/                    icon, screenshots (docs/screenshots/ is generated) and 
 ## Releasing
 
 1. `scripts/release.sh <version> --publish`
-   - builds the app, bundles the helper scripts and ad-hoc signs it;
+   - builds a universal app, bundles Sparkle and the helper scripts, and signs it (ad hoc unless `LIVEWALL_SIGN_IDENTITY` is set);
    - makes a styled `.dmg` with `create-dmg`: the app and Applications on a black stage with the amber glow, and the install steps (`Packaging/make_dmg_background.swift`);
-   - uploads `releases/LiveWall-<version>.dmg`, `releases/LiveWall.dmg` and `releases/latest.json` to R2.
-2. The website's download page (`web/public/download.html`, served at `/download`) reads `latest.json` for the version, size and link — no redeploy needed. It starts the download on Apple silicon Macs and explains the requirements to everyone else; add `?preview` to view it without downloading.
+   - uploads `releases/LiveWall-<version>.dmg`, `releases/LiveWall.dmg` and `releases/latest.json` to R2, then `releases/appcast.xml`, the signed feed Sparkle reads.
 
-Uploading needs `npx wrangler login` once (Cloudflare account with R2).
+   Commit first: the build number is the commit count, and Sparkle only offers a higher one. Without `--publish`, it only builds; `--install` puts the result in `/Applications`.
+2. The website's download page (`web/public/download.html`, served at `/download`) reads `latest.json` for the version, size and link, so no redeploy is needed. It starts the download on Apple silicon Macs and explains the requirements to everyone else; add `?preview` to view it without downloading.
+
+Uploading needs `npx wrangler login` once (Cloudflare account with R2). Signing the feed needs the Sparkle key in your login keychain, made once with `generate_keys --account LiveWall`.
 
 ## Roadmap
 
 Prioritised from a review of Wallpaper Engine, Lively, Backdrop, Wallper, Wallux/Wallspace, Phosphene, Aerial and Plash; each item is a [GitHub issue](https://github.com/01AHH/live-wallpaper-mac/issues).
 
-**Done** — pause when hidden (per display); per-video speed; Dynamic Island; launch at login (#14); battery / Low Power Mode (#1); thermal awareness (#2); menu-bar controls (#5); per-display wallpapers (#3); downloadable app and online gallery with votes.
+**Done**: pause when hidden (per display); per-video speed; Dynamic Island with a music player, saved Spotify playlists, plan limits and token usage; Settings window and light mode; launch at login (#14); battery / Low Power Mode (#1); thermal awareness (#2); menu-bar controls (#5); per-display wallpapers (#3); downloadable app and online gallery with votes.
 
 **Next**
-- [ ] Playlists and rotation ([#4](https://github.com/01AHH/live-wallpaper-mac/issues/4))
+- [ ] Wallpaper playlists and rotation ([#4](https://github.com/01AHH/live-wallpaper-mac/issues/4))
 - [ ] Sync a still frame to the system wallpaper ([#6](https://github.com/01AHH/live-wallpaper-mac/issues/6))
 - [ ] Live video on the lock and login screens, experimental ([#7](https://github.com/01AHH/live-wallpaper-mac/issues/7))
 - [ ] Per-app rules, including camera in use ([#8](https://github.com/01AHH/live-wallpaper-mac/issues/8))
