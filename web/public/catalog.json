@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-10-10T06:30:39.839Z",
+  "generated": "2026-10-10T08:02:44.777Z",
   "wallpapers": [
     {
       "id": "blue-horizon",
@@ -1810,6 +1810,29 @@
       "preview": "https://pub-a3e561f362c147a7845a8f32d2f71a91.r2.dev/wallpapers/woodshed-at-night/woodshed-at-night-preview.mp4",
       "poster": "https://pub-a3e561f362c147a7845a8f32d2f71a91.r2.dev/wallpapers/woodshed-at-night/woodshed-at-night.jpg",
       "bytes": 24574976
+    },
+    {
+      "id": "pacific-sunset",
+      "title": "Pacific Sundown",
+      "description": "Sun setting into the Pacific behind gently washing surf and rocks.",
+      "tags": [
+        "Ocean",
+        "Sky"
+      ],
+      "credit": "Steven Pavlov (YouTube \"senapa\")",
+      "source": "https://commons.wikimedia.org/wiki/File:2022-08-06,_Pacific_Ocean_sunset_(Ocean_Shores,_Washington),_01.webm",
+      "sourceStart": 0,
+      "licence": {
+        "name": "CC BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "resolution": "3840x2160",
+      "codec": "HEVC",
+      "duration": 16,
+      "video": "https://pub-a3e561f362c147a7845a8f32d2f71a91.r2.dev/wallpapers/pacific-sunset/pacific-sunset.mp4",
+      "preview": "https://pub-a3e561f362c147a7845a8f32d2f71a91.r2.dev/wallpapers/pacific-sunset/pacific-sunset-preview.mp4",
+      "poster": "https://pub-a3e561f362c147a7845a8f32d2f71a91.r2.dev/wallpapers/pacific-sunset/pacific-sunset.jpg",
+      "bytes": 54982246
     }
   ]
 }
